@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Fraction Multiplication Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:#f0f4ff;display:flex;align-items:center;justify-content:center;
+  min-height:100vh;font-family:'Nunito',sans-serif;}
+#wrap{width:680px;background:#fff;border-radius:16px;
+  box-shadow:0 4px 32px rgba(99,102,241,0.12);overflow:hidden;display:flex;flex-direction:column;}
+
+/* TOP BAR */
+#topbar{padding:12px 18px;display:flex;align-items:center;justify-content:space-between;}
+.tb-title{font-family:'Fredoka One',cursive;font-size:17px;}
+.tb-right{display:flex;align-items:center;gap:14px;}
+.tb-stat{font-family:'Fredoka One',cursive;font-size:13px;color:#6366f1;}
+.tb-stat b{color:#1e1b4b;}
+#prog-bar{height:4px;}
+#prog-fill{height:100%;width:0%;transition:width 0.4s;}
+
+/* MAIN */
+#main{padding:18px 20px;display:flex;flex-direction:column;gap:14px;}
+
+/* MODE SCREEN */
+#mode-screen{padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:18px;}
+.mode-title{font-family:'Fredoka One',cursive;font-size:26px;color:#1e1b4b;text-align:center;}
+.mode-sub{font-size:13px;color:#6366f1;text-align:center;font-weight:700;}
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;}
+.mode-btn{border:2px solid;border-radius:12px;padding:18px 10px;text-align:center;
+  cursor:pointer;transition:all 0.12s;background:#fff;}
+.mode-btn:hover{filter:brightness(0.97);}
+.mode-btn:active{transform:scale(0.97);}
+.mode-icon{font-size:28px;margin-bottom:6px;}
+.mode-name{font-family:'Fredoka One',cursive;font-size:15px;}
+.mode-desc{font-size:11px;margin-top:2px;}
+.mode-fw{border-color:#378ADD;}.mode-fw .mode-name{color:#0C447C;}.mode-fw .mode-desc{color:#185FA5;}
+.mode-ff{border-color:#639922;}.mode-ff .mode-name{color:#27500A;}.mode-ff .mode-desc{color:#3B6D11;}
+.mode-mx{border-color:#7F77DD;}.mode-mx .mode-name{color:#3C3489;}.mode-mx .mode-desc{color:#534AB7;}
+
+/* Q BOX */
+#q-box{border-radius:12px;padding:16px;text-align:center;border:1.5px solid;}
+#q-label{font-family:'Fredoka One',cursive;font-size:13px;margin-bottom:8px;}
+.frac-display{display:inline-flex;align-items:center;gap:14px;font-size:30px;font-weight:800;}
+.frac{display:flex;flex-direction:column;align-items:center;line-height:1.15;}
+.frac .num{padding-bottom:3px;}
+.frac .den{border-top:3px solid;padding-top:3px;min-width:22px;text-align:center;}
+
+/* SCAFFOLD */
+#scaffold{display:flex;align-items:stretch;gap:5px;}
+.sc-box{flex:1;border-radius:10px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:5px;}
+.sc-lbl{font-size:10px;font-weight:800;letter-spacing:0.2px;}
+.sc-body{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:800;}
+.sc-arr{display:flex;align-items:center;font-size:16px;color:#aaa;padding:0 1px;flex-shrink:0;}
+.sc-frac{display:flex;flex-direction:column;align-items:center;line-height:1.2;font-size:16px;font-weight:800;}
+.sc-frac .sf-d{border-top:2px solid;min-width:16px;text-align:center;padding-top:1px;}
+.inp-box{background:#fff;border:2px solid;border-radius:6px;width:32px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;}
+/* blue */
+.sc-bl{background:#E6F1FB;border:0.5px solid #B5D4F4;}
+.sc-bl .sc-lbl{color:#185FA5;}.sc-bl .sc-body{color:#0C447C;}
+.sc-bl .sc-frac .sf-d{border-color:#0C447C;}
+/* green */
+.sc-gr{background:#EAF3DE;border:0.5px solid #C0DD97;}
+.sc-gr .sc-lbl{color:#3B6D11;}.sc-gr .sc-body{color:#27500A;}
+.sc-gr .inp-box{border-color:#639922;}
+/* amber */
+.sc-am{background:#FAEEDA;border:0.5px solid #FAC775;}
+.sc-am .sc-lbl{color:#854F0B;}.sc-am .sc-body{color:#633806;font-size:20px;}
+
+/* OPTIONS */
+#opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.opt{background:#f8f9ff;border:2px solid #e0e7ff;border-radius:10px;
+  padding:14px 6px;cursor:pointer;transition:all 0.12s;
+  display:flex;align-items:center;justify-content:center;min-height:56px;}
+.opt:hover:not(:disabled){background:#ede9fe;border-color:#6366f1;}
+.opt.correct{background:#f0fdf4!important;border-color:#22c55e!important;}
+.opt.wrong{background:#fef2f2!important;border-color:#fca5a5!important;opacity:0.55;text-decoration:line-through;}
+.opt:disabled{cursor:default;}
+.ofrac{display:flex;flex-direction:column;align-items:center;line-height:1.2;font-size:19px;font-weight:800;color:#1e1b4b;}
+.ofrac .ofd{border-top:2.5px solid #1e1b4b;min-width:18px;text-align:center;padding-top:2px;}
+.opt.correct .ofrac,.opt.correct .ofrac .ofd{color:#15803d;border-color:#15803d;}
+.opt.wrong .ofrac,.opt.wrong .ofrac .ofd{color:#9ca3af;border-color:#9ca3af;}
+
+/* FEEDBACK */
+#fb{font-family:'Fredoka One',cursive;font-size:14px;text-align:center;min-height:20px;padding:2px 0;}
+#fb.ok{color:#15803d;}#fb.err{color:#dc2626;}
+
+/* SCORE POP */
+#pop{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);
+  font-family:'Fredoka One',cursive;font-size:52px;color:#6366f1;
+  pointer-events:none;display:none;z-index:50;}
+
+/* END SCREEN */
+#end-screen{padding:36px 24px;display:none;flex-direction:column;align-items:center;gap:10px;text-align:center;}
+.end-icon{font-size:52px;}
+.end-title{font-family:'Fredoka One',cursive;font-size:28px;color:#1e1b4b;}
+.end-stat{font-family:'Fredoka One',cursive;font-size:16px;color:#6366f1;}
+.end-btns{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;justify-content:center;}
+.end-btn{font-family:'Fredoka One',cursive;font-size:14px;border:none;border-radius:30px;
+  padding:11px 28px;cursor:pointer;transition:all 0.12s;}
+.btn-again{background:#6366f1;color:#fff;box-shadow:0 3px 0 #4338ca;}
+.btn-again:hover{filter:brightness(1.08);}
+.btn-mode{background:#e0e7ff;color:#4338ca;box-shadow:0 3px 0 #c7d2fe;}
+.btn-mode:hover{filter:brightness(0.97);}
+
+/* MUSIC TOGGLE */
+#music-btn{position:fixed;bottom:14px;right:14px;width:40px;height:40px;border-radius:50%;
+  background:#6366f1;border:none;cursor:pointer;color:#fff;font-size:18px;
+  display:flex;align-items:center;justify-content:center;z-index:30;
+  box-shadow:0 2px 8px rgba(99,102,241,0.35);}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="topbar" style="display:none;">
+    <div class="tb-title" id="tb-title">🔢 Fraction × Whole Number</div>
+    <div class="tb-right">
+      <div class="tb-stat">Q <b id="h-q">1</b>/15</div>
+      <div class="tb-stat">⭐ <b id="h-score">0</b></div>
+      <div class="tb-stat">✅ <b id="h-cor">0</b></div>
+    </div>
+  </div>
+  <div id="prog-bar" style="display:none;"><div id="prog-fill"></div></div>
+
+  <!-- MODE SCREEN -->
+  <div id="mode-screen">
+    <div style="font-size:44px;">✕</div>
+    <div class="mode-title">Fraction Multiplication</div>
+    <div class="mode-sub">Choose your mode to begin</div>
+    <div class="mode-grid">
+      <div class="mode-btn mode-fw" onclick="startGame('fw')">
+        <div class="mode-icon">🔢</div>
+        <div class="mode-name">Fraction × Whole</div>
+        <div class="mode-desc">e.g. ⅔ × 5</div>
+      </div>
+      <div class="mode-btn mode-ff" onclick="startGame('ff')">
+        <div class="mode-icon">✕</div>
+        <div class="mode-name">Fraction × Fraction</div>
+        <div class="mode-desc">e.g. ¾ × ⅖</div>
+      </div>
+      <div class="mode-btn mode-mx" onclick="startGame('mix')">
+        <div class="mode-icon">🎲</div>
+        <div class="mode-name">Mix</div>
+        <div class="mode-desc">Both types</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="main" style="display:none;">
+    <div id="q-header" style="display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-family:'Fredoka One',cursive;font-size:13px;color:#6366f1;">Question <span id="ql-n">1</span> of 15</div>
+      <div id="q-type-badge" style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;"></div>
+    </div>
+    <div id="q-box"></div>
+    <div id="scaffold"></div>
+    <div id="opts"></div>
+    <div id="fb"></div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen">
+    <div class="end-icon">🏆</div>
+    <div class="end-title">Well Done!</div>
+    <div class="end-stat">Score: <span id="end-sc">0</span></div>
+    <div class="end-stat">Correct: <span id="end-qc">0</span> / 15</div>
+    <div class="end-stat">First try: <span id="end-ft">0</span> / 15 ⭐</div>
+    <div class="end-btns">
+      <button class="end-btn btn-again" id="btn-again">🔄 Play Again</button>
+      <button class="end-btn btn-mode" onclick="showMode()">↩ Change Mode</button>
+    </div>
+  </div>
+</div>
+
+<div id="pop"></div>
+<button id="music-btn" onclick="toggleMusic()" title="Toggle music">🎵</button>
+
+<script>
+'use strict';
+// ══════════════════════════════
+// CALM MUSIC (Web Audio API)
+// ══════════════════════════════
+let musicAC=null,musicPlaying=false,musicNodes=[];
+const NOTES=[261.63,293.66,329.63,349.23,392,440,493.88,523.25]; // C major
+let noteIdx=0,musicInterval=null;
+
+function startMusic(){
+  if(!musicAC)musicAC=new(window.AudioContext||window.webkitAudioContext)();
+  if(musicPlaying)return;
+  musicPlaying=true;
+  document.getElementById('music-btn').textContent='🔇';
+  const seq=[0,2,4,5,4,2,0,2,4,7,5,4,2,0,2,4,5,7,9,7,5,4,2,0];
+  let i=0;
+  function playNext(){
+    if(!musicPlaying)return;
+    const ac=musicAC;
+    const osc=ac.createOscillator();
+    const gain=ac.createGain();
+    const rev=ac.createGain();
+    osc.type='sine';
+    osc.frequency.value=NOTES[seq[i%seq.length]%NOTES.length];
+    gain.gain.setValueAtTime(0,ac.currentTime);
+    gain.gain.linearRampToValueAtTime(0.06,ac.currentTime+0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.7);
+    osc.connect(gain);gain.connect(ac.destination);
+    osc.start(ac.currentTime);osc.stop(ac.currentTime+0.75);
+    i++;musicInterval=setTimeout(playNext,500);
+  }
+  playNext();
+}
+
+function stopMusic(){
+  musicPlaying=false;clearTimeout(musicInterval);
+  document.getElementById('music-btn').textContent='🎵';
+}
+
+function toggleMusic(){
+  if(musicPlaying)stopMusic();else startMusic();
+}
+
+// ══════════════════════════════
+// HELPERS
+// ══════════════════════════════
+function gcd(a,b){return b===0?a:gcd(Math.abs(b),Math.abs(a%b));}
+function shuffle(a){return[...a].sort(()=>Math.random()-0.5);}
+
+function parseFrac(s){
+  if(s.includes('/')){const[n,d]=s.split('/').map(Number);return{n,d};}
+  return{n:parseInt(s),d:1};
+}
+
+// Returns simplified answer as "n/d" string (never whole number)
+function computeAns(q){
+  const f1=parseFrac(q.c1),f2=parseFrac(q.c2);
+  const rn=f1.n*f2.n,rd=f1.d*f2.d;
+  const g=gcd(rn,rd);
+  return`${rn/g}/${rd/g}`;
+}
+
+// Check if two fraction strings are equivalent (cross multiply)
+function fracEq(a,b){
+  const[an,ad]=a.split('/').map(Number);
+  const[bn,bd]=b.split('/').map(Number);
+  return an*bd===bn*ad;
+}
+
+// Generate wrong answers as fractions
+function makeWrong(q,ans){
+  const f1=parseFrac(q.c1),f2=parseFrac(q.c2);
+  const[cn,cd]=ans.split('/').map(Number);
+  const wrongs=new Set();
+  // Common mistakes
+  const tries=[
+    // unsimplified (already included as correct equiv — use as wrong distractor with different nums)
+    `${f1.n*f2.n+1}/${f1.d*(q.type==='ff'?f2.d:1)}`,
+    `${f1.n*f2.n-1}/${f1.d*(q.type==='ff'?f2.d:1)}`,
+    `${cn+1}/${cd}`,
+    `${cn}/${cd+1}`,
+    `${cn+1}/${cd+1}`,
+    `${f1.d}/${f1.n*(q.type==='fw'?f2.n:1)}`,
+    q.type==='ff'?`${f1.n*f2.d}/${f1.d*f2.n}`:'',
+    `${cn*2}/${cd}`,
+  ].filter(w=>w&&w!==ans&&!fracEq(w,ans)&&!w.includes('NaN')&&!w.startsWith('-'));
+  tries.forEach(w=>{if(wrongs.size<3&&w)wrongs.add(w);});
+  while(wrongs.size<3){
+    const v=cn+wrongs.size+2;
+    const w=`${v}/${cd}`;
+    if(!fracEq(w,ans))wrongs.add(w);
+  }
+  return[...wrongs].slice(0,3);
+}
+
+// ══════════════════════════════
+// POOL
+// ══════════════════════════════
+const POOL={
+  fw:[
+    {c1:'1/2',c2:'3'},{c1:'1/3',c2:'4'},{c1:'2/3',c2:'5'},
+    {c1:'3/4',c2:'5'},{c1:'2/5',c2:'3'},{c1:'3/5',c2:'4'},
+    {c1:'1/4',c2:'3'},{c1:'4/5',c2:'3'},{c1:'3/7',c2:'4'},
+    {c1:'5/6',c2:'4'},{c1:'2/7',c2:'5'},{c1:'5/8',c2:'3'},
+    {c1:'4/9',c2:'5'},{c1:'3/8',c2:'5'},{c1:'7/8',c2:'3'},
+    {c1:'2/3',c2:'7'},{c1:'3/4',c2:'7'},{c1:'4/5',c2:'7'},
+    {c1:'5/6',c2:'7'},{c1:'3/7',c2:'5'},{c1:'5/9',c2:'4'},
+    {c1:'7/9',c2:'5'},{c1:'4/7',c2:'5'},{c1:'5/8',c2:'7'},
+    {c1:'7/8',c2:'5'},
+  ].map(q=>({...q,type:'fw'})),
+  ff:[
+    {c1:'1/2',c2:'1/3'},{c1:'1/2',c2:'1/4'},{c1:'2/3',c2:'1/2'},
+    {c1:'1/3',c2:'3/4'},{c1:'2/3',c2:'3/4'},{c1:'1/2',c2:'2/3'},
+    {c1:'3/4',c2:'2/3'},{c1:'1/4',c2:'4/5'},{c1:'2/5',c2:'5/6'},
+    {c1:'3/5',c2:'5/9'},{c1:'2/3',c2:'3/5'},{c1:'3/4',c2:'4/9'},
+    {c1:'5/6',c2:'3/5'},{c1:'4/5',c2:'5/8'},{c1:'3/8',c2:'4/9'},
+    {c1:'7/8',c2:'4/7'},{c1:'5/6',c2:'2/5'},{c1:'4/7',c2:'7/8'},
+    {c1:'3/5',c2:'5/6'},{c1:'2/9',c2:'3/4'},{c1:'5/8',c2:'4/5'},
+    {c1:'7/9',c2:'3/7'},{c1:'4/9',c2:'3/8'},{c1:'5/7',c2:'7/10'},
+    {c1:'8/9',c2:'3/4'},
+  ].map(q=>({...q,type:'ff'})),
+};
+
+// ══════════════════════════════
+// RENDER
+// ══════════════════════════════
+function fracTag(n,d,size,col){
+  return`<div class="sc-frac" style="font-size:${size||16}px;color:${col||'inherit'};">
+    <span>${n}</span>
+    <span class="sf-d" style="border-color:${col||'currentColor'};">${d}</span>
+  </div>`;
+}
+
+function buildQBox(q,mode){
+  const f1=parseFrac(q.c1),f2=parseFrac(q.c2);
+  const isFW=q.type==='fw';
+  const bg=isFW?'#E6F1FB':'#EAF3DE';
+  const brd=isFW?'#B5D4F4':'#C0DD97';
+  const col=isFW?'#0C447C':'#27500A';
+  const lcol=isFW?'#185FA5':'#3B6D11';
+  const qbox=document.getElementById('q-box');
+  qbox.style.cssText=`background:${bg};border:1.5px solid ${brd};border-radius:12px;padding:16px;text-align:center;`;
+  let h=`<div style="font-family:'Fredoka One',cursive;font-size:13px;color:${lcol};margin-bottom:8px;">What is</div>`;
+  h+=`<div class="frac-display" style="color:${col};">`;
+  h+=`<div class="frac" style="color:${col}"><span class="num">${f1.n}</span><span class="den" style="border-color:${col};">${f1.d}</span></div>`;
+  h+=`<span class="op" style="color:${col};font-size:24px;">×</span>`;
+  if(isFW){h+=`<span style="font-size:30px;font-weight:800;color:${col};">${f2.n}</span>`;}
+  else{h+=`<div class="frac" style="color:${col}"><span class="num">${f2.n}</span><span class="den" style="border-color:${col};">${f2.d}</span></div>`;}
+  h+=`<span class="op" style="color:${col};font-size:24px;">=</span>`;
+  h+=`<span style="font-size:26px;font-weight:800;color:${col};opacity:0.4;">?</span></div>`;
+  qbox.innerHTML=h;
+}
+
+function buildScaffold(q){
+  const f1=parseFrac(q.c1),f2=parseFrac(q.c2);
+  const el=document.getElementById('scaffold');
+  const inp=`<div class="inp-box"></div>`;
+  if(q.type==='fw'){
+    el.innerHTML=`
+      <div class="sc-box sc-bl">
+        <div class="sc-lbl">Question</div>
+        <div class="sc-body">
+          <div class="sc-frac" style="font-size:17px;color:#0C447C;">
+            <span>${f1.n}</span><span class="sf-d" style="border-color:#0C447C;">${f1.d}</span>
+          </div>
+          <span style="font-size:13px;margin-left:2px;">× ${f2.n}</span>
+        </div>
+      </div>
+      <div class="sc-arr">→</div>
+      <div class="sc-box sc-gr" style="flex:1.3;">
+        <div class="sc-lbl">Numerator × ${f2.n}</div>
+        <div class="sc-body" style="flex-direction:column;gap:1px;">
+          <div class="inp-box" style="border-color:#639922;"></div>
+          <div style="border-top:2px solid #27500A;min-width:32px;text-align:center;padding-top:2px;font-size:15px;">${f1.d}</div>
+        </div>
+      </div>
+      <div class="sc-arr">→</div>
+      <div class="sc-box sc-am" style="flex:0.8;">
+        <div class="sc-lbl">Answer</div>
+        <div class="sc-body">?</div>
+      </div>`;
+  } else {
+    el.innerHTML=`
+      <div class="sc-box sc-bl" style="flex:1.1;">
+        <div class="sc-lbl">Question</div>
+        <div class="sc-body">
+          <div class="sc-frac" style="font-size:15px;color:#0C447C;">
+            <span>${f1.n}</span><span class="sf-d" style="border-color:#0C447C;">${f1.d}</span>
+          </div>
+          <span style="margin:0 3px;font-size:13px;">×</span>
+          <div class="sc-frac" style="font-size:15px;color:#0C447C;">
+            <span>${f2.n}</span><span class="sf-d" style="border-color:#0C447C;">${f2.d}</span>
+          </div>
+        </div>
+      </div>
+      <div class="sc-arr">→</div>
+      <div class="sc-box sc-gr" style="flex:1.2;">
+        <div class="sc-lbl">Numerators</div>
+        <div class="sc-body" style="font-size:13px;flex-wrap:wrap;justify-content:center;">
+          <span>${f1.n}×${f2.n}=</span>
+          <div class="inp-box" style="border-color:#639922;margin-left:3px;"></div>
+        </div>
+      </div>
+      <div class="sc-arr">→</div>
+      <div class="sc-box sc-gr" style="flex:1.2;">
+        <div class="sc-lbl">Denominators</div>
+        <div class="sc-body" style="font-size:13px;flex-wrap:wrap;justify-content:center;">
+          <span>${f1.d}×${f2.d}=</span>
+          <div class="inp-box" style="border-color:#639922;margin-left:3px;"></div>
+        </div>
+      </div>
+      <div class="sc-arr">→</div>
+      <div class="sc-box sc-am" style="flex:0.75;">
+        <div class="sc-lbl">Answer</div>
+        <div class="sc-body">?</div>
+      </div>`;
+  }
+}
+
+function buildOpts(q,ans){
+  const wrong=makeWrong(q,ans);
+  // Also include unsimplified as a correct option
+  const f1=parseFrac(q.c1),f2=parseFrac(q.c2);
+  const unsimplified=`${f1.n*f2.n}/${f1.d*(q.type==='ff'?f2.d:1)}`;
+  const allCorrect=[ans];
+  if(!fracEq(unsimplified,ans)===false)allCorrect.push(unsimplified);
+
+  // Build 4 options: 1 correct (simplified), 1 unsimplified if different, rest wrong
+  let opts=[];
+  opts.push({v:ans,ok:true});
+  // Only add unsimplified if it's actually different from simplified
+  if(unsimplified!==ans){
+    opts.push({v:unsimplified,ok:true});
+    opts.push({v:wrong[0],ok:false});
+    opts.push({v:wrong[1],ok:false});
+  } else {
+    opts.push({v:wrong[0],ok:false});
+    opts.push({v:wrong[1],ok:false});
+    opts.push({v:wrong[2],ok:false});
+  }
+  opts=shuffle(opts).slice(0,4);
+  const og=document.getElementById('opts');og.innerHTML='';
+  opts.forEach(opt=>{
+    const btn=document.createElement('button');btn.className='opt';
+    const[on,od]=opt.v.split('/').map(Number);
+    btn.innerHTML=`<div class="ofrac"><span>${on}</span><span class="ofd">${od}</span></div>`;
+    btn.onclick=()=>handleAns(opt.ok,btn);
+    og.appendChild(btn);
+  });
+}
+
+// ══════════════════════════════
+// AUDIO (SFX)
+// ══════════════════════════════
+let sfxAC=null;
+const getSFX=()=>{if(!sfxAC)sfxAC=new(window.AudioContext||window.webkitAudioContext)();return sfxAC;};
+function tone(f,t,d,v,w){try{const a=getSFX(),o=a.createOscillator(),g=a.createGain();
+  const ts=w!==undefined?w:a.currentTime;o.type=t;o.frequency.value=f;
+  g.gain.setValueAtTime(0,ts);g.gain.linearRampToValueAtTime(v,ts+0.01);
+  g.gain.exponentialRampToValueAtTime(0.001,ts+d);
+  o.connect(g);g.connect(a.destination);o.start(ts);o.stop(ts+d+0.05);}catch(e){}}
+const sfxOk=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,'sine',0.12,0.07,getSFX().currentTime+i*0.08));};
+const sfxBad=()=>tone(150,'sawtooth',0.18,0.08);
+const sfxWin=()=>{[523,659,784,880,1047,1319].forEach((f,i)=>tone(f,'sine',0.13,0.09,getSFX().currentTime+i*0.09));};
+
+function showPop(txt){
+  const el=document.getElementById('pop');el.textContent=txt;
+  el.style.display='block';el.style.opacity='1';
+  let op=1;const t=setInterval(()=>{op-=0.04;el.style.opacity=op;
+    if(op<=0){el.style.display='none';clearInterval(t);}},40);
+}
+
+// ══════════════════════════════
+// GAME STATE
+// ══════════════════════════════
+let QS=[],qIdx=0,score=0,qCorrect=0,firstTry=0,qTries=0,qAnswered=false,curMode='fw';
+
+function loadQ(idx){
+  const q=QS[idx];
+  qTries=0;qAnswered=false;
+  document.getElementById('ql-n').textContent=idx+1;
+  document.getElementById('h-q').textContent=idx+1;
+  document.getElementById('prog-fill').style.width=((idx/15)*100)+'%';
+  // Badge
+  const badge=document.getElementById('q-type-badge');
+  if(q.type==='fw'){badge.textContent='Fraction × Whole';badge.style.cssText='font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;background:#E6F1FB;color:#185FA5;';}
+  else{badge.textContent='Fraction × Fraction';badge.style.cssText='font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;background:#EAF3DE;color:#3B6D11;';}
+  buildQBox(q,curMode);
+  buildScaffold(q);
+  const ans=computeAns(q);
+  buildOpts(q,ans);
+  document.getElementById('fb').textContent='';
+  document.getElementById('fb').className='';
+}
+
+function handleAns(correct,btn){
+  if(qAnswered||btn.classList.contains('wrong'))return;
+  if(correct){
+    qAnswered=true;
+    document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+    btn.classList.add('correct');
+    const first=qTries===0;
+    document.getElementById('fb').textContent=first?'✔ First try! +150 pts 🌟':'✔ Correct! +100 pts';
+    document.getElementById('fb').className='ok';
+    score+=first?150:100;qCorrect++;if(first)firstTry++;
+    sfxOk();showPop(first?'⭐ +150':'+100');
+    document.getElementById('h-score').textContent=score;
+    document.getElementById('h-cor').textContent=qCorrect;
+    setTimeout(()=>{qIdx++;if(qIdx>=QS.length)endGame();else loadQ(qIdx);},1200);
+  } else {
+    qTries++;btn.classList.add('wrong');btn.disabled=true;
+    document.getElementById('fb').textContent='✘ Try again!';
+    document.getElementById('fb').className='err';sfxBad();
+    setTimeout(()=>{if(!qAnswered)document.getElementById('fb').textContent='';},900);
+  }
+}
+
+function endGame(){
+  sfxWin();
+  document.getElementById('prog-fill').style.width='100%';
+  document.getElementById('topbar').style.display='none';
+  document.getElementById('prog-bar').style.display='none';
+  document.getElementById('main').style.display='none';
+  document.getElementById('end-sc').textContent=score;
+  document.getElementById('end-qc').textContent=qCorrect;
+  document.getElementById('end-ft').textContent=firstTry;
+  const es=document.getElementById('end-screen');
+  es.style.display='flex';
+  document.getElementById('btn-again').onclick=()=>startGame(curMode);
+}
+
+function showMode(){
+  document.getElementById('end-screen').style.display='none';
+  document.getElementById('topbar').style.display='none';
+  document.getElementById('prog-bar').style.display='none';
+  document.getElementById('main').style.display='none';
+  document.getElementById('mode-screen').style.display='flex';
+}
+
+function startGame(mode){
+  try{getSFX().resume();}catch(e){}
+  curMode=mode;
+  document.getElementById('mode-screen').style.display='none';
+  document.getElementById('end-screen').style.display='none';
+  document.getElementById('topbar').style.display='flex';
+  document.getElementById('prog-bar').style.display='block';
+  document.getElementById('main').style.display='flex';
+  // Title
+  const titles={fw:'🔢 Fraction × Whole Number',ff:'✕ Fraction × Fraction',mix:'🎲 Mix Mode'};
+  document.getElementById('tb-title').textContent=titles[mode];
+  const colors={fw:'#185FA5',ff:'#3B6D11',mix:'#534AB7'};
+  document.getElementById('topbar').style.background=mode==='fw'?'#E6F1FB':mode==='ff'?'#EAF3DE':'#EEEDFE';
+  document.getElementById('prog-fill').style.background=colors[mode];
+  // Build question set
+  let pool;
+  if(mode==='fw')pool=shuffle(POOL.fw).slice(0,15);
+  else if(mode==='ff')pool=shuffle(POOL.ff).slice(0,15);
+  else pool=shuffle([...POOL.fw,...POOL.ff]).slice(0,15);
+  QS=pool;qIdx=0;score=0;qCorrect=0;firstTry=0;
+  document.getElementById('h-score').textContent='0';
+  document.getElementById('h-cor').textContent='0';
+  document.getElementById('prog-fill').style.width='0%';
+  loadQ(0);
+  // Start music
+  if(!musicPlaying)startMusic();
+}
+</script>
+</body>
+</html>
